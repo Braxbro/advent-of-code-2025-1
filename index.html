@@ -1,4 +1,55 @@
 <!doctype html>
+
+<script>
+	document.addEventListener("DOMContentLoaded", () => {
+		const button = document.getElementById("confirm-input");
+
+		button.addEventListener("click", () => {
+			// fetch code
+			const input = document.getElementById("combo-input").value.trim();
+			// convert input into list of steps as +/- integers to add to the dial position
+			const lines = input.split("\n").map(line => line.trim()).filter(line => line.length > 0)
+				.map(line => parseInt(line.replace("L", "-").replace("R", "")));
+			// starting position and results trackers
+			let dial = 50;
+			let result = 0;
+			lines.forEach(step => {
+				dial += step;
+				// part 1 is absolutely trivial
+				if ((dial % 100) === 0) {
+					result++;
+				}
+			});
+			const part1 = result
+			// reset position and results for part 2
+			dial = 50;
+			result = 0;
+			lines.forEach(step => {
+				const start = dial;
+				const target = dial + step;
+				console.log(`Rotating from ${dial} to ${target}`);
+				let remStep = step;
+				// brute force this because I spent like 3 hours trying to do it smarter.
+				// I have a deadline, and uh. We also have CPUs stronger than a literal toaster.
+				while (dial !== target) {
+					let toStep = Math.max(-1, Math.min(1, remStep));
+					dial += toStep;
+					remStep -= toStep;
+					if (dial % 100 === 0) {
+						result++;
+						console.log(`Crossed 0 at ${dial}`);
+					}
+				}
+			});
+			const part2 = result;
+			// reset position and results for a nonexistent part 3
+			dial = 50;
+			result = 0;
+			// display results
+			alert(`The password for Part 1 is: ${part1}\nThe password for Part 2 is: ${part2}`);
+		});
+	});
+</script>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
@@ -9,7 +60,11 @@
 	<body>
 		<main>
 			<h1>Advent of Code 2025</h1>
-			<p>Start solving puzzles — edit this file to add your solutions.</p>
+			<form>
+				<label for="combo-input">Enter the code:</label></br>
+				<textarea id="combo-input" name="combo-input"></textarea></br>
+				<button type="button" id="confirm-input">Fetch Password</button>
+			</form>
 		</main>
 	</body>
 </html>
